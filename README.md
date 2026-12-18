@@ -4,6 +4,7 @@
 normal **video endpoint** in a Control4 room. Picking a source in the Watch menu **recalls an H2 preset (layout)**
 over the network, and Room Off **fades the wall to black**.
 
+[![Tests](https://github.com/sebastianwrightclaud/novastar-h2-c4/actions/workflows/tests.yml/badge.svg)](https://github.com/sebastianwrightclaud/novastar-h2-c4/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 ![Control4 OS 3.3+ (tested on 4.2.1)](https://img.shields.io/badge/Control4%20OS-3.3%2B%20(tested%204.2.1)-2f6fd6)
 ![NovaStar H2 firmware V2.0.0.3](https://img.shields.io/badge/NovaStar%20H2-V2.0.0.3-444)
