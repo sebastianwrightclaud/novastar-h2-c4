@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Generated from documentation.md by tools/mkdoc.py. Edit the Markdown, not this file. -->
+<title>NovaStar H2 Video Wall</title>
+<style>
+body { margin: 0; padding: 0; background: #ffffff; color: #1f2933;
+  font-family: "Segoe UI", Tahoma, Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; }
+.doc { max-width: 980px; margin: 0 auto; padding: 16px 24px 48px 24px; }
+h1, h2, h3, h4, h5, h6 { color: #102a43; line-height: 1.25; margin: 1.4em 0 0.5em 0; }
+h1 { font-size: 26px; margin-top: 0.4em; padding-bottom: 6px; border-bottom: 3px solid #2f6fd6; }
+h2 { font-size: 20px; padding-bottom: 4px; border-bottom: 1px solid #d9e2ec; }
+h3 { font-size: 16px; }
+h4, h5, h6 { font-size: 14px; }
+p { margin: 0.6em 0; }
+a { color: #1d5bbf; text-decoration: none; }
+a:hover { text-decoration: underline; }
+ul, ol { margin: 0.4em 0 0.6em 0; padding-left: 26px; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 12.5px; background: #f0f4f8;
+  border: 1px solid #e1e7ee; border-radius: 3px; padding: 0 3px; }
+pre { background: #f0f4f8; border: 1px solid #d9e2ec; border-radius: 4px; padding: 10px 12px;
+  overflow: auto; font-size: 12.5px; line-height: 1.4; }
+pre code { background: transparent; border: 0; padding: 0; font-size: 12.5px; }
+table { border-collapse: collapse; margin: 0.6em 0 1em 0; width: 100%; }
+th, td { border: 1px solid #d9e2ec; padding: 5px 8px; vertical-align: top; text-align: left; }
+th { background: #e8eef5; color: #102a43; font-weight: 600; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { margin: 0.8em 0; padding: 6px 12px; background: #fff8e6; border-left: 4px solid #f0b429;
+  color: #3e2c00; }
+blockquote p { margin: 0.3em 0; }
+hr { border: 0; border-top: 1px solid #d9e2ec; margin: 1.5em 0; }
+div.toc { background: #f5f7fa; border: 1px solid #d9e2ec; border-radius: 4px; padding: 8px 16px;
+  margin: 1em 0; }
+div.toc p { margin: 0.2em 0; font-weight: 600; }
+div.toc ul { margin: 0.2em 0; }
+</style>
+</head>
+<body>
+<div class="doc">
+<h1 id="novastar-h2-video-wall">NovaStar H2 Video Wall</h1>
+<p>Control4 driver for the NovaStar H2 video wall processor. Driver version 1 (release 1.0.0), by BiWire Solutions.
+Free and open source (MIT licence): <a href="https://github.com/sebastianwrightclaud/novastar-h2-c4">https://github.com/sebastianwrightclaud/novastar-h2-c4</a></p>
+<div class="toc">
+<p>Contents</p>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#prepare-the-h2">Prepare the H2</a></li>
+<li><a href="#install-the-driver">Install the driver</a></li>
+<li><a href="#inputs-and-presets">Inputs and presets</a><ul>
+<li><a href="#typical-setups">Typical setups</a></li>
+<li><a href="#preset-properties">Preset properties</a></li>
+</ul></li>
+<li><a href="#power-and-room-off">Power and Room Off</a></li>
+<li><a href="#favorites-and-remote-keys">Favorites and remote keys</a></li>
+<li><a href="#programming">Programming</a><ul>
+<li><a href="#commands">Commands</a></li>
+<li><a href="#events">Events</a></li>
+<li><a href="#variables">Variables</a></li>
+<li><a href="#actions">Actions</a></li>
+</ul></li>
+<li><a href="#status-and-setup-checklist">Status and Setup Checklist</a></li>
+<li><a href="#advanced-properties">Advanced properties</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a><ul>
+<li><a href="#no-replies-check-udp-transport">No replies (check UDP Transport)</a></li>
+<li><a href="#notification-mode">Notification Mode</a></li>
+<li><a href="#the-h2-shows-offline">The H2 shows offline</a></li>
+<li><a href="#the-wall-does-not-change-or-shows-the-wrong-layout">The wall does not change, or shows the wrong layout</a></li>
+<li><a href="#preset-drop-downs-are-empty-numbered-or-partial">Preset drop-downs are empty, numbered or partial</a></li>
+<li><a href="#fade-to-black-is-the-wrong-way-round">Fade to black is the wrong way round</a></li>
+<li><a href="#getting-logs">Getting logs</a></li>
+</ul></li>
+<li><a href="#known-limitations">Known limitations</a></li>
+<li><a href="#version-history">Version history</a></li>
+<li><a href="#support">Support</a></li>
+</ul>
+</div>
+<h2 id="overview">Overview</h2>
+<p>This driver makes one NovaStar H2 <strong>screen</strong> a <strong>video endpoint</strong> in one Control4 room. Picking a source in the
+room's Watch menu changes the wall by <strong>recalling an H2 preset</strong> over the network.</p>
+<p>The wall is treated as a set of <strong>layouts</strong>, not as a TV with physical inputs. The screen can be an irregular
+shape and can show several sources at the same time, so:</p>
+<ul>
+<li>The driver has <strong>8 video inputs, named Preset 1 to Preset 8</strong>. Each one is a <em>layout slot</em>.</li>
+<li>In Composer you map each slot to an <strong>H2 preset</strong> (a layout saved on the H2: which sources appear where).</li>
+<li>You bind a source (an Apple TV, a cable box, or a placeholder for a multi-source layout) to a slot. When a user
+selects that source, Control4 selects the slot and the driver recalls its H2 preset.</li>
+<li><strong>Room Off fades the wall to black</strong> by default, because the H2 has no standby. A drop-down in Composer can change
+this to "recall an off preset" or "do nothing".</li>
+</ul>
+<p>The driver also provides:</p>
+<ul>
+<li>Preset names read live from the H2, so you choose presets by name instead of typing numbers.</li>
+<li>Programming commands: recall a preset by name or number, stage a preset while black, step through favorites,
+fade to black, brightness.</li>
+<li>Online/offline detection, events and variables for programming.</li>
+<li>Commissioning tools: Test Connection, Identify Screen, a Setup Checklist and diagnostics.</li>
+</ul>
+<p>The driver does <strong>not</strong> carry audio. Audio is handled upstream (AVR, amplifier or audio matrix), so the room's audio
+is set up as usual and is independent of the wall.</p>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead><tr><th>Item</th><th>Requirement</th></tr></thead>
+<tbody>
+<tr><td>NovaStar H2</td><td>Firmware V2.0.0.3 (the target for this release). Optional features are probed at connect time and turned off if the firmware does not support them.</td></tr>
+<tr><td>Control4 OS</td><td>Built for OS 4.x, targeting <strong>OS 4.2.1</strong>. The driver declares OS 3.3.0 as its minimum; the Server Socket transport needs OS 4 or later.</td></tr>
+<tr><td>Composer Pro</td><td>The version that matches the controller's OS.</td></tr>
+<tr><td>IP address</td><td>A <strong>static IP</strong> or DHCP reservation for the H2. The H2 has no discovery protocol, so its address must not change.</td></tr>
+<tr><td>Network</td><td><strong>UDP port 6000</strong> open between the Control4 controller and the H2 (check firewalls and VLAN rules).</td></tr>
+<tr><td>H2 presets</td><td>One preset saved in the H2 web UI for every layout Control4 should recall.</td></tr>
+</tbody></table>
+<h2 id="prepare-the-h2">Prepare the H2</h2>
+<p>Do this in the H2 web UI before setting up Control4.</p>
+<ol>
+<li>Set a static IP address (or reserve one in DHCP) and write it down.</li>
+<li>Build the screen and save one <strong>preset</strong> for every layout you want, for example "Apple TV Full", "Quad View" or
+"Game Day". The driver numbers presets <strong>the same way as the H2 web UI</strong>: preset 1 is the first preset.</li>
+<li>Put the screen in <strong>Live</strong> mode, not Pre-Edit (preview) mode. In Pre-Edit mode a recalled preset may only load
+into the preview and the wall will not change.</li>
+<li>Turn off any H2 <strong>preset playlists, scheduled presets and scheduled brightness</strong>, so the H2 and Control4 do not
+fight over the wall.</li>
+<li>If the H2 has more than one screen, note which screen this room watches.</li>
+</ol>
+<h2 id="install-the-driver">Install the driver</h2>
+<ol>
+<li><p>Download <code>novastar_h2_videowall.c4z</code> from the project's
+<a href="https://github.com/sebastianwrightclaud/novastar-h2-c4/releases/latest">Releases page</a>. In Composer Pro, open
+<strong>Driver → Add or Update Driver or Agent</strong> and choose the file.</p>
+<ul>
+<li>Bench (beta) builds are named <code>novastar_h2_videowall_beta.c4z</code>. The different file name means a beta can never
+replace an installed release driver, and the other way round.</li>
+</ul>
+<p>The driver is not Control4-certified (certification needs SDDP discovery, which the H2 lacks), so it is always
+installed this way.</p></li>
+<li><p>In <strong>System Design</strong>, search <strong>My Drivers</strong> for "NovaStar H2 Video Wall" and add it to the room that watches the
+wall. One driver controls one H2 screen in one room.</p></li>
+<li><p><strong>Connections → Network</strong>: find the driver's <strong>Network</strong> connection and enter the H2's IP address.</p></li>
+<li><p>Check that the room uses the wall as its video endpoint. Composer binds the driver's <strong>Room Selection - Video</strong>
+connection to the room automatically when you add the driver to the room.</p></li>
+<li><p><strong>Connections → Control/AV</strong>: bind each source's video output to one of the driver's <strong>Preset 1</strong> to <strong>Preset 8</strong>
+inputs (see <a href="#inputs-and-presets">Inputs and presets</a>).</p></li>
+<li><p>On the driver's <strong>Properties</strong> tab, choose the <strong>Screen</strong> and map each <strong>Preset N Layout</strong> to an H2 preset.</p></li>
+<li><p>Check that <strong>Setup Checklist</strong> says <em>All good</em>, then <strong>Refresh Navigators</strong>.</p></li>
+</ol>
+<h2 id="inputs-and-presets">Inputs and presets</h2>
+<table>
+<thead><tr><th>Control4 side</th><th>H2 side</th></tr></thead>
+<tbody>
+<tr><td>Video input <strong>Preset N</strong> (connection 100N)</td><td>The H2 preset chosen in <strong>Preset N Layout</strong></td></tr>
+<tr><td>A source bound to Preset N</td><td>A Watch tile that recalls that layout</td></tr>
+<tr><td>Room Off</td><td>Fade to black (or the Power Off Preset)</td></tr>
+</tbody></table>
+<h3 id="typical-setups">Typical setups</h3>
+<ul>
+<li><strong>One source, its own layout.</strong> Bind the Apple TV's video output to <strong>Preset 1</strong> and set <strong>Preset 1 Layout</strong> to the
+H2 preset that places the Apple TV where you want it on the screen.</li>
+<li><strong>Several sources at once</strong> (quad view, picture-in-picture, a sports wall). Control4 needs a source device for every
+Watch tile. Add a placeholder video source (for example a generic video source driver renamed "Wall - Quad View"),
+bind it to a spare Preset input, and map that input to the quad layout preset. Selecting "Wall - Quad View" in
+Watch recalls the layout. The real sources stay cabled to the H2's input cards as usual.</li>
+<li><strong>An upstream HDMI matrix does the switching.</strong> Set the slot's layout to <code>(none)</code>. Selecting it only lifts fade to
+black and reports the input; the wall's layout is left alone.</li>
+</ul>
+<p>The Control4 binding only tells Control4 which Watch tile belongs to which layout slot. It does not change how the
+sources are physically cabled into the H2.</p>
+<h3 id="preset-properties">Preset properties</h3>
+<ul>
+<li><strong>Screen</strong>: the H2 screen this driver controls. The list is read from the H2 (screen names on newer firmware,
+otherwise numbers 1 to 16). Presets belong to a screen, so check every Preset Layout again after changing it.
+Changing it also clears what the driver learned about the old screen (wall state, brightness support,
+screen status read-back) and reads the new screen's presets as soon as the H2 is reachable.</li>
+<li><strong>Presets In Use</strong> (1 to 8, default 8): how many Preset Layout rows to show. It only hides rows; it never blocks a
+selection.</li>
+<li><strong>Preset 1 Layout</strong> to <strong>Preset 8 Layout</strong>: a drop-down of the H2's presets, shown as <code>number - name</code> with the same
+numbers as the H2 web UI. <code>(none)</code> means "do not recall anything, only lift fade to black".
+<ul>
+<li>Only the number is used. A mapping survives a preset rename, and you can set mappings while the H2 is offline.</li>
+<li>If the preset list cannot be read (the H2 has never been online, or the list was too large to read completely),
+the drop-down offers plain numbers up to <strong>Max Preset Number</strong> (at least 64).</li>
+<li>If a mapped preset disappears from the H2 or is renamed, the <strong>Setup Checklist</strong> says so.</li>
+</ul></li>
+<li>The preset list is read when the H2 comes online, every 30 minutes, and when you run the
+<strong>Refresh Presets and Screens</strong> action. Run that action after you add or rename presets on the H2.</li>
+</ul>
+<h2 id="power-and-room-off">Power and Room Off</h2>
+<p>The H2 has no standby or power-off command. <strong>Power Off Behavior</strong> (drop-down) chooses what Room Off does:</p>
+<table>
+<thead><tr><th>Power Off Behavior</th><th>Room Off</th><th>Power on without a source selection</th></tr></thead>
+<tbody>
+<tr><td><strong>Fade to Black</strong> (default)</td><td>Fades the wall to black.</td><td>Recalls the Power On Preset (or the last used layout), then fades up.</td></tr>
+<tr><td><strong>Recall Preset</strong></td><td>Recalls the <strong>Power Off Preset</strong> (for example a logo or idle layout).</td><td>Recalls the Power On Preset (or the last used layout), then fades up.</td></tr>
+<tr><td><strong>Do Nothing</strong></td><td>Reports Off to Control4; nothing is sent to the wall.</td><td>Reports On; nothing is sent to the wall.</td></tr>
+</tbody></table>
+<ul>
+<li><strong>Selecting a source always lifts fade to black.</strong> The preset is recalled first and the picture fades up second,
+so the new layout appears without flashing the old one. Control4 normally sends power-on and the source selection
+together; the driver waits 300 ms after a power-on so the two are handled as one.</li>
+<li><strong>Power On Preset</strong>: <code>(last used)</code> (default) re-recalls the layout of the last selected Preset input.</li>
+<li><strong>Power Off Preset</strong> is only shown when Power Off Behavior is Recall Preset.</li>
+<li>If Room Off and a new selection overlap, the most recent request wins.</li>
+<li><strong>Restarts are silent.</strong> A controller reboot or driver update sends nothing to the wall. Set
+<strong>Announce Power at Startup</strong> to Yes only if you want the saved On/Off state reported to Control4 at startup;
+the default (No) stops "when the wall turns off" programming from running on every reboot.</li>
+<li>Fade to black keeps the H2 and the LED cabinets powered. For a real overnight power-down, put them on a
+Control4-controlled power device or relay (outside this driver).</li>
+</ul>
+<h2 id="favorites-and-remote-keys">Favorites and remote keys</h2>
+<p><strong>Favorites</strong> is a comma-separated list of H2 preset numbers, for example <code>3,4,7,9</code>. It does not have to match the
+Preset inputs: favorites can recall any preset on the screen.</p>
+<p>Commands sent to the wall's TV device (from a remote set to control the display, a Navigator or programming) are
+handled like this:</p>
+<table>
+<thead><tr><th>Key or command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Input / Toggle Input</td><td>Next mapped Preset input.</td></tr>
+<tr><td>Channel Up / Down, Preset Up / Down</td><td>Next or previous Favorite. With no Favorites set, the next or previous mapped Preset input. At most one step every 250 ms, so a held key does not skip through layouts.</td></tr>
+<tr><td>Number keys 1 to 8</td><td>Preset input 1 to 8.</td></tr>
+<tr><td>A, B, C, D</td><td>Favorites 1 to 4.</td></tr>
+<tr><td>Volume, menu and anything else</td><td>Ignored.</td></tr>
+</tbody></table>
+<p><strong>Recalling by number</strong> (favorites, programming, remote keys) changes the wall but not the room's selected source,
+because Control4 does not run source selection in reverse. The driver reports a matching input as the TV's current
+input:</p>
+<ol>
+<li>If the preset is the layout of the last selected Preset input, that input is reported.</li>
+<li>Otherwise, the lowest-numbered Preset input mapped to that preset is reported.</li>
+<li>If no input is mapped to it, the current input is left unchanged and only the preset variables update.</li>
+</ol>
+<p>To make programming recalls also change the room's source, set <strong>Programming Recall Selects Room Source</strong> to Yes. The
+room then selects the source bound to the matching Preset input.</p>
+<h2 id="programming">Programming</h2>
+<h3 id="commands">Commands</h3>
+<p>Found under the driver's device-specific commands in Composer programming.</p>
+<table>
+<thead><tr><th>Command</th><th>Parameters</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Recall Preset</strong></td><td>Preset (drop-down of the H2's presets)</td><td>Recalls the preset. Also lifts fade to black when <strong>Programming Recall Clears Blackout</strong> is Yes (default).</td></tr>
+<tr><td><strong>Recall Preset Number</strong></td><td>Number (1 to 2000, H2 web UI numbering)</td><td>The same, by number.</td></tr>
+<tr><td><strong>Stage Preset</strong></td><td>Preset</td><td>Recalls the preset but never lifts fade to black. Use it to prepare a layout before fading up.</td></tr>
+<tr><td><strong>Step Preset</strong></td><td>Next / Previous</td><td>Next or previous Favorite, or mapped Preset input when no Favorites are set.</td></tr>
+<tr><td><strong>Set Fade To Black</strong></td><td>Black / Picture / Toggle</td><td>Fades the wall to black or back to picture.</td></tr>
+<tr><td><strong>Set Brightness</strong></td><td>Level (0 to 100)</td><td>Sets the screen brightness.</td></tr>
+<tr><td><strong>Step Brightness</strong></td><td>Direction (Up / Down), Amount (1 to 50)</td><td>Raises or lowers the brightness.</td></tr>
+<tr><td><strong>Save Brightness</strong></td><td>none</td><td>Saves the current brightness on the H2.</td></tr>
+<tr><td><strong>Refresh Presets</strong></td><td>none</td><td>Reads the preset list from the H2 again.</td></tr>
+</tbody></table>
+<p>Programming stores the preset as <code>number - name</code>, and only the number is used, so renaming a preset on the H2 does not
+break programming.</p>
+<p>Brightness only works on screens whose outputs support it (NovaStar documents it for LED sending-card outputs). After
+two errors from the H2, the brightness commands turn themselves off and report
+<em>Brightness not supported on this screen</em>. Changing <strong>Screen</strong> or running <strong>Re-probe Capabilities</strong> turns them on
+again.</p>
+<h3 id="events">Events</h3>
+<table>
+<thead><tr><th>Event</th><th>Fires when</th></tr></thead>
+<tbody>
+<tr><td>Device Online</td><td>The H2 starts answering again.</td></tr>
+<tr><td>Device Offline</td><td>The H2 stops answering (3 missed heartbeats).</td></tr>
+<tr><td>Preset Recalled</td><td>The H2 acknowledges a preset recall (in Optimistic mode: as soon as it is sent).</td></tr>
+<tr><td>Command Failed</td><td>A command was rejected by the H2 or got no reply after its retries.</td></tr>
+<tr><td>Preset List Changed</td><td>The preset list read from the H2 differs from the saved one.</td></tr>
+<tr><td>Fade To Black On</td><td>The wall fades to black.</td></tr>
+<tr><td>Fade To Black Off</td><td>The wall fades back to picture.</td></tr>
+</tbody></table>
+<p>Device Online and Device Offline are not fired in Optimistic notification mode. The TV device's own power and input
+events and variables are also kept up to date.</p>
+<h3 id="variables">Variables</h3>
+<table>
+<thead><tr><th>Variable</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>ONLINE</code></td><td>Boolean</td><td>1 while the H2 is answering.</td></tr>
+<tr><td><code>CURRENT_PRESET_NUMBER</code></td><td>Number</td><td>Last recalled preset (H2 web UI numbering), 0 if unknown.</td></tr>
+<tr><td><code>CURRENT_PRESET_NAME</code></td><td>String</td><td>Name of that preset.</td></tr>
+<tr><td><code>CURRENT_PRESET_CONFIRMED</code></td><td>Boolean</td><td>1 if the H2 confirmed the recall, 0 if it is assumed.</td></tr>
+<tr><td><code>FTB_ACTIVE</code></td><td>Boolean</td><td>1 while the wall is faded to black.</td></tr>
+<tr><td><code>BRIGHTNESS</code></td><td>Number</td><td>Last known brightness (0 to 100), -1 if unknown.</td></tr>
+<tr><td><code>LAST_ERROR</code></td><td>String</td><td>Text of the most recent error.</td></tr>
+</tbody></table>
+<h3 id="actions">Actions</h3>
+<p>On the driver's <strong>Actions</strong> tab in Composer.</p>
+<table>
+<thead><tr><th>Action</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Refresh Presets and Screens</td><td>Reads the screen list and preset list from the H2 again.</td></tr>
+<tr><td>Re-probe Capabilities</td><td>Checks again which optional commands the H2 firmware supports.</td></tr>
+<tr><td>Test Connection</td><td>Sends a test command and reports the round-trip time, or that commands are sent but no replies come back.</td></tr>
+<tr><td>Identify Screen (FTB blink)</td><td>Blinks the wall through fade to black so you can see which screen is controlled, then restores it.</td></tr>
+<tr><td>Print Preset List</td><td>Prints the preset list to the Lua output window.</td></tr>
+<tr><td>Print Diagnostics</td><td>Prints the last 20 packets, the command queue counters and the capability results.</td></tr>
+<tr><td>Pause Polling (2 h)</td><td>Stops background polling for maintenance. It resumes by itself after 2 hours.</td></tr>
+<tr><td>Resume Polling</td><td>Resumes background polling now.</td></tr>
+<tr><td>Clear Cached State</td><td>Clears the driver's cached H2 data (preset list and saved wall state). Use it after replacing or factory-resetting the H2, then run Refresh Presets and Screens.</td></tr>
+<tr><td>Send Raw Command</td><td>Sends one H2 protocol command, for support use (see below).</td></tr>
+</tbody></table>
+<p><strong>Send Raw Command</strong> takes one H2 JSON command, for example <code>[{"cmd":"R0103","param0":0,"param1":0,"param2":0}]</code>.
+It only works when <strong>Allow Raw Commands</strong> permits it:</p>
+<ul>
+<li><strong>No</strong> (default): blocked.</li>
+<li><strong>Read Only</strong>: only read commands (codes starting with R).</li>
+<li><strong>All Except Destructive</strong>: reads and writes.</li>
+</ul>
+<p>Factory reset (<code>W010B</code>) and preset save/clear (<code>W0602</code>, <code>W0603</code>) are <strong>always</strong> blocked.</p>
+<h2 id="status-and-setup-checklist">Status and Setup Checklist</h2>
+<p>These read-only properties show what the driver knows.</p>
+<table>
+<thead><tr><th>Property</th><th>Shows</th></tr></thead>
+<tbody>
+<tr><td>Driver Version</td><td>The driver version.</td></tr>
+<tr><td>Connection Status</td><td>For example <code>Online 192.168.1.50 (12 ms)</code>, <code>Offline since 14:02</code>, or <code>Sending - no replies (check UDP Transport)</code>.</td></tr>
+<tr><td>Capabilities</td><td>Which optional H2 commands the firmware supports (screen list, screen status, start-up status).</td></tr>
+<tr><td>Presets Discovered</td><td>For example <code>23 presets (screen 1) at 14:02</code>, or <code>partial (12)</code> if the list could not be read completely.</td></tr>
+<tr><td>Current Preset</td><td>For example <code>3 - Quad View (assumed)</code>. See <a href="#known-limitations">Known limitations</a>.</td></tr>
+<tr><td>Wall State</td><td><code>Picture</code> or <code>Black</code>, marked <code>(confirmed)</code> when the H2 acknowledged it or read it back, or <code>(assumed)</code> otherwise. <code>Unknown</code> until the driver has sent its first fade to black or picture.</td></tr>
+<tr><td>Last Error</td><td>The most recent error.</td></tr>
+<tr><td>Setup Checklist</td><td>Problems found, joined by <code>·</code>, or <code>All good</code>.</td></tr>
+<tr><td>Preset Map</td><td>Each slot, its bound source and its layout, for example <code>P1 [Apple TV] -&gt; 3 - Apple TV Full</code>.</td></tr>
+<tr><td>H2 Firmware</td><td>Free text for your records. Type the firmware version shown in the H2 web UI.</td></tr>
+</tbody></table>
+<p>The <strong>Setup Checklist</strong> can list:</p>
+<ul>
+<li>no IP address set on the Network tab;</li>
+<li>the H2 is offline;</li>
+<li>commands are sent but no replies come back;</li>
+<li>the selected screen was not found on the H2;</li>
+<li>a Preset input has a layout but no source bound to it;</li>
+<li>a Preset input has a source bound but its layout is <code>(none)</code>;</li>
+<li>a mapped preset is missing on the H2;</li>
+<li>a mapped preset was renamed on the H2 since it was mapped;</li>
+<li>the preset list is partial.</li>
+</ul>
+<h2 id="advanced-properties">Advanced properties</h2>
+<p>Leave these at their defaults unless support asks you to change them.</p>
+<table>
+<thead><tr><th>Property</th><th>Default</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Device ID</td><td>0</td><td>H2 device ID. 0 for a single H2.</td></tr>
+<tr><td>Poll Interval (s)</td><td>30</td><td>Heartbeat interval while online (10 to 300). While offline the driver checks every 5 s.</td></tr>
+<tr><td>Command Timeout (ms)</td><td>1000</td><td>How long to wait for each reply (300 to 3000).</td></tr>
+<tr><td>Command Retries</td><td>2</td><td>Retries for unanswered write commands (0 to 3). The H2 silently ignores commands that arrive while it is busy.</td></tr>
+<tr><td>Post-Write Settle (ms)</td><td>100</td><td>Pause after an acknowledged write before the next one (0 to 2000). After a preset recall or a fade the driver always waits at least 400 / 300 ms, because the H2 ignores commands while it is busy; a command that is still ignored is sent once more without using up a retry.</td></tr>
+<tr><td>Pending Command Lifetime (min)</td><td>10</td><td>While the H2 is offline or booting, keep the last requested state this long and apply it when the H2 comes back (0 = off).</td></tr>
+<tr><td>UDP Transport</td><td>Network Binding</td><td>How UDP is sent and received. See <a href="#no-replies-check-udp-transport">No replies</a>.</td></tr>
+<tr><td>Notification Mode</td><td>Auto</td><td>When Control4 is told about changes. See <a href="#notification-mode">Notification Mode</a>.</td></tr>
+<tr><td>After H2 Restart</td><td>Mark Unknown</td><td>After an outage longer than 3 minutes, or when the H2 reports it is still starting up after a shorter dropout (a quick reboot): <strong>Mark Unknown</strong> marks the wall state unknown and sends nothing; <strong>Re-apply</strong> re-sends Control4's last source and blackout state.</td></tr>
+<tr><td>Announce Power at Startup</td><td>No</td><td>See <a href="#power-and-room-off">Power and Room Off</a>.</td></tr>
+<tr><td>FTB Write Polarity</td><td>Standard</td><td>Field fix if Black and Picture are swapped when the driver fades the wall.</td></tr>
+<tr><td>FTB Read Polarity</td><td>Standard</td><td>Field fix if the wall state read back from the H2 is swapped.</td></tr>
+<tr><td>Max Preset Number</td><td>128</td><td>Size of the numbered fallback list (16 to 2000). Raise it if your preset numbers go higher.</td></tr>
+<tr><td>Allow Raw Commands</td><td>No</td><td>See <a href="#actions">Actions</a>.</td></tr>
+<tr><td>Debug Mode</td><td>Off</td><td>Prints detailed logs to the Lua output window. Turns itself off after 10 hours.</td></tr>
+</tbody></table>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>Start with the <strong>Setup Checklist</strong> and <strong>Connection Status</strong>, then run the <strong>Test Connection</strong> action.</p>
+<h3 id="no-replies-check-udp-transport">No replies (check UDP Transport)</h3>
+<p>Connection Status shows <code>Sending - no replies (check UDP Transport)</code> when the driver sends commands but nothing comes
+back. The wall may still respond (in Auto mode the driver switches to Optimistic so control keeps working), but
+status, preset names and feedback need replies.</p>
+<ol>
+<li>Check the IP address on the Network tab and that the controller can reach the H2 (same subnet, or UDP port 6000
+allowed between VLANs).</li>
+<li>Run <strong>Test Connection</strong>.</li>
+<li>Change <strong>UDP Transport</strong> one step at a time, running Test Connection after each change:
+<ol>
+<li><strong>Network Binding</strong> (default): uses the Network connection from the Network tab.</li>
+<li><strong>Dynamic - Ephemeral Port</strong>: the driver opens its own UDP socket on a random local port.</li>
+<li><strong>Dynamic - Source Port 6000</strong>: the same, but sending from local port 6000, for an H2 that replies to port 6000
+only. Use it for one driver per controller.</li>
+<li><strong>Server Socket Port 6000</strong>: listens on port 6000 on the controller (needs OS 4 or later).</li>
+</ol></li>
+<li>Keep the first mode that shows <code>Online</code> and leave the others alone.</li>
+</ol>
+<h3 id="notification-mode">Notification Mode</h3>
+<ul>
+<li><strong>Confirmed</strong>: Control4 is told about a change (power, input, preset) only after the H2 acknowledges it. If the H2
+is offline, the request is kept and applied when it comes back (see Pending Command Lifetime).</li>
+<li><strong>Optimistic</strong>: Control4 is told immediately, nothing is held for later, and Device Online/Offline are not fired.
+Use it only if replies can never reach the controller.</li>
+<li><strong>Auto</strong> (default): Confirmed, but after 20 sends in a row with no reply at all it switches to Optimistic and shows
+<code>Sending - no replies (check UDP Transport)</code>. The first reply switches it back, and anything Control4 was told
+in the meantime is sent to the H2 again. Once replies have arrived over the current UDP Transport and IP address,
+Auto stays Confirmed: a silent H2 is then treated as off or unreachable (<code>No reply from &lt;ip&gt; yet</code>), not as a
+broken reply path, so commands are kept and applied when it answers.</li>
+</ul>
+<h3 id="the-h2-shows-offline">The H2 shows offline</h3>
+<ul>
+<li>The driver marks the H2 offline after 3 missed heartbeats and checks every 5 s while it is offline.</li>
+<li>Check the H2's power and network cable, and that its IP address has not changed.</li>
+<li>After an H2 restart the driver waits for the H2 to finish starting before reading presets. On firmware that
+reports its start-up status, it also asks after every short dropout, so a quick reboot is recognised and commands
+made meanwhile are applied once the H2 is ready.</li>
+</ul>
+<h3 id="the-wall-does-not-change-or-shows-the-wrong-layout">The wall does not change, or shows the wrong layout</h3>
+<ul>
+<li>Make sure the screen is in <strong>Live</strong> mode, not Pre-Edit.</li>
+<li>Check that <strong>Screen</strong> is the screen this room watches, and that <strong>Device ID</strong> is 0 for a single H2.</li>
+<li>Check <strong>Preset Map</strong> and the Setup Checklist for missing or renamed presets.</li>
+<li>Make sure H2 preset playlists and schedules are off.</li>
+<li>Changes made in the H2 web UI, on the front panel or by another control system are not visible to Control4. The
+next source selection in Control4 always re-sends the layout and puts the wall right.</li>
+</ul>
+<h3 id="preset-drop-downs-are-empty-numbered-or-partial">Preset drop-downs are empty, numbered or partial</h3>
+<ul>
+<li>Run <strong>Refresh Presets and Screens</strong> while the H2 is online.</li>
+<li><code>partial (n)</code> in Presets Discovered means the reply was cut short. The named entries that could be read are listed
+and the rest are offered as numbers; mapping by number still works. Raise <strong>Max Preset Number</strong> if your presets go
+beyond 128.</li>
+</ul>
+<h3 id="fade-to-black-is-the-wrong-way-round">Fade to black is the wrong way round</h3>
+<p>If Room Off makes the wall show a picture and selecting a source blacks it, set <strong>FTB Write Polarity</strong> to Inverted.
+If <strong>Wall State</strong> reads back the opposite of what the wall shows, set <strong>FTB Read Polarity</strong> to Inverted.</p>
+<p>The driver only trusts the H2's screen status once a reading has matched one of its own acknowledged fades. Until
+then, and after any mismatch, changes made outside Control4 are not reported. After two mismatches the read-back is
+switched off and the Setup Checklist says so. Changing either polarity setting, or running **Re-probe
+Capabilities**, starts the check again.</p>
+<h3 id="getting-logs">Getting logs</h3>
+<ol>
+<li>Set <strong>Debug Mode</strong> to On (it turns itself off after 10 hours).</li>
+<li>Open the driver's <strong>Lua</strong> tab in Composer to watch the output.</li>
+<li>Run <strong>Print Diagnostics</strong> and <strong>Print Preset List</strong>, and copy the output for support.</li>
+</ol>
+<p>Use <strong>Pause Polling (2 h)</strong> while you work on the H2 so the driver's background polling does not get in the way.</p>
+<h2 id="known-limitations">Known limitations</h2>
+<ul>
+<li><strong>The current preset cannot be read back over UDP.</strong> No known H2 UDP command reports which preset is showing.
+Current Preset and <code>CURRENT_PRESET_NUMBER</code> show what Control4 last recalled, marked <em>confirmed</em> when the H2
+acknowledged it and <em>assumed</em> otherwise.</li>
+<li><strong>Changes made outside Control4 are not seen.</strong> If someone changes the preset from the H2 web UI, the front panel
+or another control system, Control4 does not know. The exception is fade to black: on firmware that reports screen
+status, the driver checks it every minute, notices an outside change and updates Control4 (once the read-back has
+been verified, see <a href="#fade-to-black-is-the-wrong-way-round">Fade to black is the wrong way round</a>). Selecting a
+source in Control4 always re-sends the layout.</li>
+<li><strong>8 layout slots.</strong> Each Watch tile uses one Preset input. Programming, favorites and remote keys can still recall
+any preset on the screen.</li>
+<li><strong>One screen per driver.</strong> Add another driver instance for another screen.</li>
+<li><strong>No standby.</strong> "Off" means fade to black (or an off preset). A real power-down needs a power device.</li>
+<li><strong>No audio.</strong> Audio is handled upstream.</li>
+<li><strong>Brightness</strong> only works on outputs that support it.</li>
+<li><strong>Not certified, no auto-update.</strong> Install and update with Add or Update Driver or Agent.</li>
+</ul>
+<h2 id="version-history">Version history</h2>
+<table>
+<thead><tr><th>Version</th><th>Date</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>1 (release 1.0.0)</td><td>2026-12-18</td><td>First public release. Same driver code as beta 1, field-tested on an H2 with firmware V2.0.0.3 and Control4 OS 4.2.1.</td></tr>
+<tr><td>1 (beta 1)</td><td>2026-10-13</td><td>First bench beta: 8 Preset inputs, live preset discovery, Fade to Black / Recall Preset / Do Nothing Room Off, programming commands, events, variables, status properties and commissioning tools.</td></tr>
+</tbody></table>
+<h2 id="support">Support</h2>
+<p>Report problems and ideas on the project's
+<a href="https://github.com/sebastianwrightclaud/novastar-h2-c4/issues">issue tracker</a>. Please include the H2's firmware
+version, the Control4 OS version, the <strong>Connection Status</strong> and <strong>Capabilities</strong> properties, and the output of
+<strong>Print Diagnostics</strong>.</p>
+<p>The driver is provided as is, without warranty. NovaStar and Control4 are trademarks of their owners; this project
+is not affiliated with or endorsed by NovaStar, Control4 or Snap One.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+name: Bug report
+description: Something doesn't work as described in the user guide
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check the **Troubleshooting** section of the
+        [user guide](https://github.com/sebastianwrightclaud/novastar-h2-c4/blob/main/src/www/documentation.md#troubleshooting) first.
+        Remove anything private (public IP addresses, names) before posting.
+  - type: input
+    id: model
+    attributes:
+      label: NovaStar model and firmware
+      placeholder: "H2, V2.0.0.3"
+    validations:
+      required: true
+  - type: input
+    id: c4os
+    attributes:
+      label: Control4 OS version
+      placeholder: "4.2.1"
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: Driver Version and file name
+      placeholder: "1, novastar_h2_videowall.c4z"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Step by step, if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Connection Status, Capabilities and Setup Checklist
+      description: Copy these read-only properties from the driver's Properties tab.
+      render: text
+  - type: input
+    id: transport
+    attributes:
+      label: UDP Transport and Notification Mode settings
+      placeholder: "Network Binding / Auto"
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Print Diagnostics output (and debug log, if relevant)
+      description: Run the Print Diagnostics action and copy the Lua output. For timing problems, turn on Debug Mode first.
+      render: text

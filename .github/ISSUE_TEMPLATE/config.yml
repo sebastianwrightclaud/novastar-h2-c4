@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://github.com/sebastianwrightclaud/novastar-h2-c4/blob/main/src/www/documentation.md
+    about: Setup, properties, programming and troubleshooting
+  - name: H-series protocol notes
+    url: https://github.com/sebastianwrightclaud/novastar-h2-c4/blob/main/docs/protocol.md
+    about: What's known about the NovaStar H-series UDP control protocol

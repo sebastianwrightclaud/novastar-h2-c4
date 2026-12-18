@@ -1,0 +1,856 @@
+<devicedata>
+  <!--
+    NovaStar H2 Video Wall - Control4 DriverWorks driver (TV proxy video endpoint).
+    Implementation contract: drivers/novastar-h2/SPEC.md section 3.
+
+    FROZEN from v1.0 (changing these after a release corrupts projects or breaks programming):
+      - the proxy list (one TV proxy on 5001),
+      - connection ids, types and classes (5001, 6001, 7000, 1001-1008),
+      - property names and LIST values, command/action/parameter names, event ids.
+    Reserved for later additions: video inputs 1009-1099, runtime network bindings 6100+.
+  -->
+  <copyright>Copyright 2026 BiWire Solutions. All rights reserved.</copyright>
+  <creator>BiWire Solutions</creator>
+  <manufacturer>NovaStar</manufacturer>
+  <name>NovaStar H2 Video Wall</name>
+  <model>H2</model>
+  <created>10/13/2026 00:00</created>
+  <modified>12/18/2026 00:00</modified>
+  <version>1</version>
+  <control>lua_gen</control>
+  <controlmethod>ip</controlmethod>
+  <driver>DriverWorks</driver>
+  <minimum_os_version>3.3.0</minimum_os_version>
+  <small image_source="c4z">icons/device_sm.png</small>
+  <large image_source="c4z">icons/device_lg.png</large>
+  <composer_categories>
+    <category>Audio/Video</category>
+  </composer_categories>
+
+  <proxies qty="1">
+    <proxy proxybindingid="5001" name="NovaStar H2" primary="True">tv</proxy>
+  </proxies>
+
+  <capabilities>
+    <has_discrete_input_select>True</has_discrete_input_select>
+    <!-- No toggle advertised: a toggle changes the wall without changing the room's source.
+         INPUT_TOGGLE is still handled in Lua. -->
+    <has_toad_input_select>False</has_toad_input_select>
+    <!-- No audio: audio is handled upstream of the wall. -->
+    <has_audio>False</has_audio>
+    <has_discrete_volume_control>False</has_discrete_volume_control>
+    <has_up_down_volume_control>False</has_up_down_volume_control>
+    <has_discrete_mute_control>False</has_discrete_mute_control>
+    <has_toggle_mute_control>False</has_toggle_mute_control>
+    <has_discrete_channel_select>False</has_discrete_channel_select>
+    <has_channel_up_down>False</has_channel_up_down>
+    <requires_channel_after_input>False</requires_channel_after_input>
+    <!-- Must equal the number of video input connections (1001-1008). -->
+    <video_consumer_count>8</video_consumer_count>
+    <video_provider_count>0</video_provider_count>
+    <audio_consumer_count>0</audio_consumer_count>
+    <audio_provider_count>0</audio_provider_count>
+  </capabilities>
+
+  <connections>
+    <!-- 5001: TV proxy -->
+    <connection>
+      <id>5001</id>
+      <facing>6</facing>
+      <connectionname>TV</connectionname>
+      <type>2</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>TV</classname>
+        </class>
+      </classes>
+    </connection>
+
+    <!-- 6001: UDP to the H2 on port 6000. The dealer sets the H2's IP on Composer's Network tab.
+         monitor_connection is off because the H2 never sends unsolicited data; liveness is an
+         application-level heartbeat in Lua. -->
+    <connection>
+      <id>6001</id>
+      <facing>6</facing>
+      <connectionname>Network</connectionname>
+      <type>4</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>UDP</classname>
+          <ports>
+            <port>
+              <number>6000</number>
+              <auto_connect>True</auto_connect>
+              <monitor_connection>False</monitor_connection>
+              <keep_connection>True</keep_connection>
+              <suppress_connection_events>True</suppress_connection_events>
+            </port>
+          </ports>
+        </class>
+      </classes>
+    </connection>
+
+    <!-- 7000: room binding. The id must be 7000 for Composer auto-binding.
+         VIDEO_SELECTION only: the wall carries no audio. -->
+    <connection proxybindingid="5001">
+      <id>7000</id>
+      <facing>6</facing>
+      <connectionname>Room Selection - Video</connectionname>
+      <type>7</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>True</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>VIDEO_SELECTION</classname>
+        </class>
+      </classes>
+    </connection>
+
+    <!-- 1001-1008: video inputs "Preset 1".."Preset 8". These are logical layout slots, not the
+         H2's physical connectors: selecting one recalls the H2 preset chosen in "Preset N Layout". -->
+    <connection proxybindingid="5001">
+      <id>1001</id>
+      <facing>6</facing>
+      <connectionname>Preset 1</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection proxybindingid="5001">
+      <id>1002</id>
+      <facing>6</facing>
+      <connectionname>Preset 2</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection proxybindingid="5001">
+      <id>1003</id>
+      <facing>6</facing>
+      <connectionname>Preset 3</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection proxybindingid="5001">
+      <id>1004</id>
+      <facing>6</facing>
+      <connectionname>Preset 4</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection proxybindingid="5001">
+      <id>1005</id>
+      <facing>6</facing>
+      <connectionname>Preset 5</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection proxybindingid="5001">
+      <id>1006</id>
+      <facing>6</facing>
+      <connectionname>Preset 6</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection proxybindingid="5001">
+      <id>1007</id>
+      <facing>6</facing>
+      <connectionname>Preset 7</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection proxybindingid="5001">
+      <id>1008</id>
+      <facing>6</facing>
+      <connectionname>Preset 8</connectionname>
+      <type>5</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>True</linelevel>
+      <classes>
+        <class>
+          <classname>HDMI</classname>
+        </class>
+      </classes>
+    </connection>
+  </connections>
+
+  <config>
+    <!-- DiscreteCodes so Room Off reaches the driver as OFF (AlwaysOn would suppress it).
+         Zero delays so SET_INPUT is not held back after ON. -->
+    <power_management_method>DiscreteCodes</power_management_method>
+    <power_command_delay>0</power_command_delay>
+    <power_delay>0</power_delay>
+    <power_command_needed>False</power_command_needed>
+    <documentation file="www/documentation.html"/>
+    <script file="driver.lua" jit="1"/>
+
+    <properties>
+      <!-- ============================== Status (read-only) ============================== -->
+      <property>
+        <name>Status</name>
+        <type>LABEL</type>
+        <default>Status</default>
+      </property>
+      <property>
+        <name>Driver Version</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default></default>
+        <tooltip>Version of this driver.</tooltip>
+      </property>
+      <property>
+        <name>Connection Status</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default>Not configured</default>
+        <tooltip>Whether the H2 is answering. Set the H2's IP address on the Network tab.</tooltip>
+      </property>
+      <property>
+        <name>Capabilities</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default>Unknown</default>
+        <tooltip>Which optional commands this H2 firmware supports (probed at connect and by the Re-probe Capabilities action).</tooltip>
+      </property>
+      <property>
+        <name>Presets Discovered</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default>None yet</default>
+        <tooltip>Result of the last preset list read from the H2.</tooltip>
+      </property>
+      <property>
+        <name>Current Preset</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default>Unknown</default>
+        <tooltip>Last preset recalled by Control4. The H2 cannot report its current preset over UDP, so this is what the driver sent and the H2 acknowledged.</tooltip>
+      </property>
+      <property>
+        <name>Wall State</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default>Unknown</default>
+        <tooltip>Picture or Black (fade to black). "confirmed" means read back from the H2; "assumed" means from the driver's own commands.</tooltip>
+      </property>
+      <property>
+        <name>Last Error</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default></default>
+        <tooltip>Most recent command failure or protocol problem.</tooltip>
+      </property>
+      <property>
+        <name>Setup Checklist</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default></default>
+        <tooltip>Setup problems the driver has found, or "All good".</tooltip>
+      </property>
+      <property>
+        <name>Preset Map</name>
+        <type>STRING</type>
+        <readonly>true</readonly>
+        <default></default>
+        <tooltip>Each Preset input: the source bound to it and the H2 preset it recalls.</tooltip>
+      </property>
+      <property>
+        <name>H2 Firmware</name>
+        <type>STRING</type>
+        <readonly>false</readonly>
+        <default></default>
+        <tooltip>Optional note: the firmware version shown in the H2 web UI (for example V2.0.0.3). For your records only.</tooltip>
+      </property>
+
+      <!-- ============================== Setup ============================== -->
+      <property>
+        <name>Setup</name>
+        <type>LABEL</type>
+        <default>Setup</default>
+      </property>
+      <property>
+        <name>Screen</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>1</default>
+        <tooltip>The H2 screen this driver controls. Presets belong to a screen, so re-check the Preset Layouts after changing it.</tooltip>
+      </property>
+      <property>
+        <name>Presets In Use</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>1</minimum>
+        <maximum>8</maximum>
+        <default>8</default>
+        <tooltip>How many Preset Layout rows to show. Only hides rows; it never blocks a selection.</tooltip>
+      </property>
+      <property>
+        <name>Preset 1 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 1" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Preset 2 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 2" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Preset 3 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 3" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Preset 4 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 4" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Preset 5 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 5" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Preset 6 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 6" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Preset 7 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 7" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Preset 8 Layout</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>H2 preset recalled when the source bound to input "Preset 8" is selected. (none) = only lift fade to black.</tooltip>
+      </property>
+      <property>
+        <name>Favorites</name>
+        <type>STRING</type>
+        <readonly>false</readonly>
+        <default></default>
+        <tooltip>Comma-separated H2 preset numbers (as numbered in the H2 web UI), for example 3,4,7,9. Used by remote CH/PRESET up/down, A-D keys and Step Preset.</tooltip>
+      </property>
+
+      <!-- ============================== Power and programming ============================== -->
+      <property>
+        <name>Power and Programming</name>
+        <type>LABEL</type>
+        <default>Power and Programming</default>
+      </property>
+      <property>
+        <name>Power Off Behavior</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Fade to Black</default>
+        <items>
+          <item>Fade to Black</item>
+          <item>Recall Preset</item>
+          <item>Do Nothing</item>
+        </items>
+        <tooltip>What Room Off does to the wall. The H2 has no standby: Fade to Black blanks the screen, Recall Preset loads the Power Off Preset, Do Nothing only reports Off.</tooltip>
+      </property>
+      <property>
+        <name>Power Off Preset</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(none)</default>
+        <tooltip>Preset recalled on Room Off when Power Off Behavior is Recall Preset (for example a logo or idle layout).</tooltip>
+      </property>
+      <property>
+        <name>Power On Preset</name>
+        <type>DYNAMIC_LIST</type>
+        <readonly>false</readonly>
+        <default>(last used)</default>
+        <tooltip>Preset recalled on a power-on that does not come with a source selection. (last used) re-recalls the last selected Preset input.</tooltip>
+      </property>
+      <property>
+        <name>Programming Recall Clears Blackout</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Yes</default>
+        <items>
+          <item>Yes</item>
+          <item>No</item>
+        </items>
+        <tooltip>Yes: Recall Preset commands, favorites and remote keys also lift fade to black. Stage Preset never does.</tooltip>
+      </property>
+      <property>
+        <name>Programming Recall Selects Room Source</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>No</default>
+        <items>
+          <item>No</item>
+          <item>Yes</item>
+        </items>
+        <tooltip>Yes: when a programming recall matches a Preset input with a bound source, also select that source in the room.</tooltip>
+      </property>
+
+      <!-- ============================== Advanced ============================== -->
+      <property>
+        <name>Advanced</name>
+        <type>LABEL</type>
+        <default>Advanced</default>
+      </property>
+      <property>
+        <name>Device ID</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>0</minimum>
+        <maximum>255</maximum>
+        <default>0</default>
+        <tooltip>H2 device ID. 0 for a single H2.</tooltip>
+      </property>
+      <property>
+        <name>Poll Interval (s)</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>10</minimum>
+        <maximum>300</maximum>
+        <default>30</default>
+        <tooltip>Heartbeat interval while the H2 is online (every 5 s while offline).</tooltip>
+      </property>
+      <property>
+        <name>Command Timeout (ms)</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>300</minimum>
+        <maximum>3000</maximum>
+        <default>1000</default>
+        <tooltip>How long to wait for the H2's reply to each command.</tooltip>
+      </property>
+      <property>
+        <name>Command Retries</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>0</minimum>
+        <maximum>3</maximum>
+        <default>2</default>
+        <tooltip>Retries for unanswered write commands (the H2 silently drops commands while busy).</tooltip>
+      </property>
+      <property>
+        <name>Post-Write Settle (ms)</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>0</minimum>
+        <maximum>2000</maximum>
+        <default>100</default>
+        <tooltip>Pause after an acknowledged write before the next user write (for example preset recall, then un-black).</tooltip>
+      </property>
+      <property>
+        <name>Pending Command Lifetime (min)</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>0</minimum>
+        <maximum>60</maximum>
+        <default>10</default>
+        <tooltip>While the H2 is offline, keep the last requested state this long and apply it when the H2 returns. 0 = off.</tooltip>
+      </property>
+      <property>
+        <name>UDP Transport</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Network Binding</default>
+        <items>
+          <item>Network Binding</item>
+          <item>Dynamic - Ephemeral Port</item>
+          <item>Dynamic - Source Port 6000</item>
+          <item>Server Socket Port 6000</item>
+        </items>
+        <tooltip>How the driver sends and receives UDP. Change only if Connection Status reports no replies.</tooltip>
+      </property>
+      <property>
+        <name>Notification Mode</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Auto</default>
+        <items>
+          <item>Auto</item>
+          <item>Confirmed</item>
+          <item>Optimistic</item>
+        </items>
+        <tooltip>Confirmed: report changes after the H2 acknowledges. Optimistic: report immediately. Auto: Confirmed, switching to Optimistic while no replies arrive.</tooltip>
+      </property>
+      <property>
+        <name>After H2 Restart</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Mark Unknown</default>
+        <items>
+          <item>Mark Unknown</item>
+          <item>Re-apply</item>
+        </items>
+        <tooltip>After a long H2 outage (likely a restart): mark the wall state unknown, or re-send the last source and blackout state.</tooltip>
+      </property>
+      <property>
+        <name>Announce Power at Startup</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>No</default>
+        <items>
+          <item>No</item>
+          <item>Yes</item>
+        </items>
+        <tooltip>Yes: report the saved On/Off state to Control4 when the driver starts. No avoids firing power programming on every controller reboot.</tooltip>
+      </property>
+      <property>
+        <name>FTB Write Polarity</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Standard</default>
+        <items>
+          <item>Standard</item>
+          <item>Inverted</item>
+        </items>
+        <tooltip>Field fix only. Standard: fade-to-black command type 0 = black.</tooltip>
+      </property>
+      <property>
+        <name>FTB Read Polarity</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Standard</default>
+        <items>
+          <item>Standard</item>
+          <item>Inverted</item>
+        </items>
+        <tooltip>Field fix only. Standard: screen status Ftb enable 0 = black.</tooltip>
+      </property>
+      <property>
+        <name>Max Preset Number</name>
+        <type>RANGED_INTEGER</type>
+        <readonly>false</readonly>
+        <minimum>16</minimum>
+        <maximum>2000</maximum>
+        <default>128</default>
+        <tooltip>Size of the numbered fallback list used when the H2's preset list cannot be read completely.</tooltip>
+      </property>
+      <property>
+        <name>Allow Raw Commands</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>No</default>
+        <items>
+          <item>No</item>
+          <item>Read Only</item>
+          <item>All Except Destructive</item>
+        </items>
+        <tooltip>Enables the Send Raw Command action. Factory reset and preset save/clear are always blocked.</tooltip>
+      </property>
+      <property>
+        <name>Debug Mode</name>
+        <type>LIST</type>
+        <readonly>false</readonly>
+        <default>Off</default>
+        <items>
+          <item>Off</item>
+          <item>On</item>
+        </items>
+        <tooltip>Print detailed logs to the Lua output window. Turns itself off after 10 hours.</tooltip>
+      </property>
+    </properties>
+
+    <!-- Actions arrive as ExecuteCommand("LUA_ACTION", {ACTION = <command>}). -->
+    <actions>
+      <action>
+        <name>Refresh Presets and Screens</name>
+        <command>REFRESH</command>
+        <sort_order>0</sort_order>
+      </action>
+      <action>
+        <name>Re-probe Capabilities</name>
+        <command>REPROBE</command>
+        <sort_order>1</sort_order>
+      </action>
+      <action>
+        <name>Test Connection</name>
+        <command>TEST_CONNECTION</command>
+        <sort_order>2</sort_order>
+      </action>
+      <action>
+        <name>Identify Screen (FTB blink)</name>
+        <command>IDENTIFY</command>
+        <sort_order>3</sort_order>
+      </action>
+      <action>
+        <name>Print Preset List</name>
+        <command>PRINT_PRESETS</command>
+        <sort_order>4</sort_order>
+      </action>
+      <action>
+        <name>Print Diagnostics</name>
+        <command>PRINT_DIAGNOSTICS</command>
+        <sort_order>5</sort_order>
+      </action>
+      <action>
+        <name>Pause Polling (2 h)</name>
+        <command>PAUSE_POLLING</command>
+        <sort_order>6</sort_order>
+      </action>
+      <action>
+        <name>Resume Polling</name>
+        <command>RESUME_POLLING</command>
+        <sort_order>7</sort_order>
+      </action>
+      <action>
+        <name>Clear Cached State</name>
+        <command>CLEAR_CACHE</command>
+        <sort_order>8</sort_order>
+      </action>
+      <action>
+        <name>Send Raw Command</name>
+        <command>RAW_COMMAND</command>
+        <sort_order>9</sort_order>
+        <params>
+          <param>
+            <name>JSON</name>
+            <type>STRING</type>
+          </param>
+        </params>
+      </action>
+    </actions>
+
+    <!-- Device-specific programming commands; they arrive in ExecuteCommand under these exact names.
+         DYNAMIC_LIST parameters are filled by GetCommandParamList (OS 3.3+). -->
+    <commands>
+      <command>
+        <name>Recall Preset</name>
+        <description>Recall preset PARAM1 on NAME</description>
+        <sort_order>0</sort_order>
+        <params>
+          <param>
+            <name>Preset</name>
+            <type>DYNAMIC_LIST</type>
+          </param>
+        </params>
+      </command>
+      <command>
+        <name>Recall Preset Number</name>
+        <description>Recall preset number PARAM1 on NAME</description>
+        <sort_order>1</sort_order>
+        <params>
+          <param>
+            <name>Number</name>
+            <type>RANGED_INTEGER</type>
+            <minimum>1</minimum>
+            <maximum>2000</maximum>
+          </param>
+        </params>
+      </command>
+      <command>
+        <name>Stage Preset</name>
+        <description>Stage preset PARAM1 on NAME (stays black)</description>
+        <sort_order>2</sort_order>
+        <params>
+          <param>
+            <name>Preset</name>
+            <type>DYNAMIC_LIST</type>
+          </param>
+        </params>
+      </command>
+      <command>
+        <name>Step Preset</name>
+        <description>Step NAME to the PARAM1 preset</description>
+        <sort_order>3</sort_order>
+        <params>
+          <param>
+            <name>Direction</name>
+            <type>LIST</type>
+            <items>
+              <item>Next</item>
+              <item>Previous</item>
+            </items>
+          </param>
+        </params>
+      </command>
+      <command>
+        <name>Set Fade To Black</name>
+        <description>Set NAME fade to black: PARAM1</description>
+        <sort_order>4</sort_order>
+        <params>
+          <param>
+            <name>State</name>
+            <type>LIST</type>
+            <items>
+              <item>Black</item>
+              <item>Picture</item>
+              <item>Toggle</item>
+            </items>
+          </param>
+        </params>
+      </command>
+      <command>
+        <name>Set Brightness</name>
+        <description>Set NAME brightness to PARAM1</description>
+        <sort_order>5</sort_order>
+        <params>
+          <param>
+            <name>Level</name>
+            <type>RANGED_INTEGER</type>
+            <minimum>0</minimum>
+            <maximum>100</maximum>
+          </param>
+        </params>
+      </command>
+      <command>
+        <name>Step Brightness</name>
+        <description>Step NAME brightness PARAM1 by PARAM2</description>
+        <sort_order>6</sort_order>
+        <params>
+          <param>
+            <name>Direction</name>
+            <type>LIST</type>
+            <items>
+              <item>Up</item>
+              <item>Down</item>
+            </items>
+          </param>
+          <param>
+            <name>Amount</name>
+            <type>RANGED_INTEGER</type>
+            <minimum>1</minimum>
+            <maximum>50</maximum>
+          </param>
+        </params>
+      </command>
+      <command>
+        <name>Save Brightness</name>
+        <description>Save the current NAME brightness on the H2</description>
+        <sort_order>7</sort_order>
+      </command>
+      <command>
+        <name>Refresh Presets</name>
+        <description>Refresh the NAME preset list</description>
+        <sort_order>8</sort_order>
+      </command>
+    </commands>
+  </config>
+
+  <!-- Event ids are frozen. -->
+  <events>
+    <event>
+      <id>1</id>
+      <name>Device Online</name>
+      <description>When NAME comes online</description>
+      <sort_order>0</sort_order>
+    </event>
+    <event>
+      <id>2</id>
+      <name>Device Offline</name>
+      <description>When NAME goes offline</description>
+      <sort_order>1</sort_order>
+    </event>
+    <event>
+      <id>3</id>
+      <name>Preset Recalled</name>
+      <description>When NAME recalls a preset</description>
+      <sort_order>2</sort_order>
+    </event>
+    <event>
+      <id>4</id>
+      <name>Command Failed</name>
+      <description>When NAME reports a failed command</description>
+      <sort_order>3</sort_order>
+    </event>
+    <event>
+      <id>5</id>
+      <name>Preset List Changed</name>
+      <description>When NAME preset list changes</description>
+      <sort_order>4</sort_order>
+    </event>
+    <event>
+      <id>6</id>
+      <name>Fade To Black On</name>
+      <description>When NAME fades to black</description>
+      <sort_order>5</sort_order>
+    </event>
+    <event>
+      <id>7</id>
+      <name>Fade To Black Off</name>
+      <description>When NAME fades up from black</description>
+      <sort_order>6</sort_order>
+    </event>
+  </events>
+</devicedata>
