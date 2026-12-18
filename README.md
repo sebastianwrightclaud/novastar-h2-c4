@@ -10,7 +10,7 @@ over the network, and Room Off **fades the wall to black**.
 ![NovaStar H2 firmware V2.0.0.3](https://img.shields.io/badge/NovaStar%20H2-V2.0.0.3-444)
 ![Control: IP (UDP 6000)](https://img.shields.io/badge/control-IP%20%2F%20UDP%206000-555)
 
-**[⬇ Download the latest `.c4z`](https://github.com/sebastianwrightclaud/novastar-h2-c4/releases/latest)** ·
+**[⬇ Download `novastar_h2_videowall.c4z`](https://github.com/sebastianwrightclaud/novastar-h2-c4/raw/main/dist/novastar_h2_videowall.c4z)** ·
 [User guide](./src/www/documentation.md) · [Protocol notes](./docs/protocol.md) · [Developer guide](./docs/development.md) ·
 [Changelog](./CHANGELOG.md)
 
@@ -67,8 +67,8 @@ command, and dealer setup tools.
    - Save one preset for every layout you want.
    - Put the screen in **Live** mode, not Pre-Edit.
    - Turn off any H2 preset playlists or schedules.
-2. **Download** `novastar_h2_videowall.c4z` from
-   [Releases](https://github.com/sebastianwrightclaud/novastar-h2-c4/releases/latest) (also in [`dist/`](./dist)).
+2. **Download** [`novastar_h2_videowall.c4z`](https://github.com/sebastianwrightclaud/novastar-h2-c4/raw/main/dist/novastar_h2_videowall.c4z) (it's in [`dist/`](./dist); tagged versions are on the
+   [Releases page](https://github.com/sebastianwrightclaud/novastar-h2-c4/releases)).
 3. **Composer Pro.** Open **Driver → Add or Update Driver or Agent**, choose the file, then add **NovaStar H2 Video Wall**
    to the room.
 4. **Connections → Network.** Enter the H2's IP address.

@@ -57,8 +57,8 @@ Do this in the H2 web UI before setting up Control4.
 
 ## Install the driver
 
-1. Download `novastar_h2_videowall.c4z` from the project's
-   [Releases page](https://github.com/sebastianwrightclaud/novastar-h2-c4/releases/latest). In Composer Pro, open
+1. Download [`novastar_h2_videowall.c4z`](https://github.com/sebastianwrightclaud/novastar-h2-c4/raw/main/dist/novastar_h2_videowall.c4z) from the project's `dist` folder on GitHub (tagged versions are
+   on the [Releases page](https://github.com/sebastianwrightclaud/novastar-h2-c4/releases)). In Composer Pro, open
    **Driver → Add or Update Driver or Agent** and choose the file.
    - Bench (beta) builds are named `novastar_h2_videowall_beta.c4z`. The different file name means a beta can never
      replace an installed release driver, and the other way round.

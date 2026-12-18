@@ -30,4 +30,4 @@ First bench beta.
   diagnostics, guarded raw command).
 - Test harness (fake Control4 API on Lua 5.1 and LuaJIT 2.1) and H2 protocol simulator, with 1,113 tests.
 
-[1.0.0]: https://github.com/sebastianwrightclaud/novastar-h2-c4/releases/tag/v1.0.0
+[1.0.0]: https://github.com/sebastianwrightclaud/novastar-h2-c4/tree/v1.0.0
